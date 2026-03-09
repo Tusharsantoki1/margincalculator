@@ -1,0 +1,62 @@
+body{
+    background-color: #afafe0;
+}
+
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+
+
+/* Card */
+.card {
+  background: white;
+  padding: 30px;
+  width: 360px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* Title */
+.title {
+  margin-bottom: 10px;
+  background-color: #f18899;
+  text-align: center;
+  width: 400px;
+}
+
+
+/* Inputs */
+.input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+
+/* Result Box */
+.resultBox {
+  background: #A5D0A8;
+  margin-top: 10px;
+  padding: 20px;
+  border-radius: 8px;
+  width: 360px;
+}
+
+.content {
+  display: flex;
+  gap: 30px;
+}
+
+.card {
+  background: #8CADA7;
+  padding: 30px;
+  width: 350px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}

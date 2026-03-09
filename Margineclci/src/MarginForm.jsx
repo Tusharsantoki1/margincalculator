@@ -1,0 +1,220 @@
+import React, { useState, useEffect } from "react";
+import { calculateMargin } from "./marginCalculator";
+import "./MarginForm.css";
+
+export default function MarginForm() {
+
+  const instruments = [
+    { name: "NIFTY", lot: 65 },
+    { name: "BANKNIFTY", lot: 30 },
+    { name: "FINNIFTY", lot: 60 },
+    { name: "MIDCPNIFTY", lot: 120 }
+  ];
+
+  const [form, setForm] = useState({
+    instrument: "NIFTY",
+    inputType: "lot",
+    lot: 1,
+    quantity: 65,
+    premium: "",
+    brokerage: ""
+  });
+
+  const [result, setResult] = useState({
+    marginWithoutTax: 0,
+    totalCharges: 0,
+    marginWithTax: 0,
+    brokerage: 0,
+    temp: 0
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm({
+      ...form,
+      [name]: value
+    });
+  };
+
+  const handleQuantityBlur = () => {
+    const selectedInstrument = instruments.find(
+      i => i.name === form.instrument
+    );
+
+    const lotSize = selectedInstrument.lot;
+
+    const lots = Math.floor(form.quantity / lotSize);
+
+    const finalQuantity = lots * lotSize;
+
+    setForm({
+      ...form,
+      quantity: finalQuantity,
+      lot: lots
+    });
+  };
+
+  // 🔥 AUTO CALCULATE
+  useEffect(() => {
+
+    if (!form.premium || !form.brokerage) {
+      setResult({
+        marginWithoutTax: 0,
+        totalCharges: 0,
+        marginWithTax: 0,
+        brokerage: 0,
+        temp: 0
+      });
+      return;
+    }
+
+    const selectedInstrument = instruments.find(
+      i => i.name === form.instrument
+    );
+
+    let quantity =
+      form.inputType === "lot"
+        ? selectedInstrument.lot * form.lot
+        : form.quantity;
+
+    const data = {
+      premium: Number(form.premium),
+      quantity: Number(quantity),
+      brokerage: Number(form.brokerage),
+      instrument: form.instrument
+    };
+
+    const output = calculateMargin(data);
+
+    setResult(output);
+
+  }, [form]); // runs whenever form changes
+
+  return (
+    <div className="container" style={{ padding: "40px", fontFamily: "Arial" }}>
+
+      <h2 className="title">Option Margin Calculator</h2>
+
+      <div className="content">
+        <div className="card">
+
+          {/* Instrument */}
+          <label>Instrument</label>
+          <br />
+          <select name="instrument" className="input" onChange={handleChange}>
+            {instruments.map(i => (
+              <option key={i.name} value={i.name}>
+                {i.name}
+              </option>
+            ))}
+          </select>
+
+          <br /><br />
+
+          {/* Input Type */}
+          <label>Input Type</label>
+          <br />
+          <select name="inputType" className="input" onChange={handleChange}>
+            <option value="lot">Lot Wise</option>
+            <option value="quantity">Quantity Wise</option>
+          </select>
+
+          <br /><br />
+
+          {/* Lot */}
+          {form.inputType === "lot" && (
+            <>
+              <label>Lots</label>
+              <br />
+              <input
+                type="number"
+                name="lot"
+                className="input"
+                value={form.lot}
+                onChange={handleChange}
+              />
+            </>
+          )}
+
+          {/* Quantity */}
+          {form.inputType === "quantity" && (
+            <>
+              <label>Quantity</label>
+              <br />
+              <input
+                type="number"
+                name="quantity"
+                className="input"
+                value={form.quantity}
+                onChange={handleChange}
+                onBlur={handleQuantityBlur}
+              />
+            </>
+          )}
+
+          <br /><br />
+
+          {/* Premium */}
+          <label>Option Premium</label>
+          <br />
+          <input
+            type="number"
+            name="premium"
+            className="input"
+            placeholder="Enter Premium"
+            onChange={handleChange}
+          />
+
+          <br /><br />
+
+          {/* Brokerage */}
+          <label>Brokerage (per order)</label>
+          <br />
+          <input
+            type="number"
+            name="brokerage"
+            className="input"
+            placeholder="Enter Brokerage"
+            onChange={handleChange}
+          />
+
+        </div>
+      </div>
+
+      {/* RESULT */}
+
+      <div className="resultBox">
+
+        <h3>Result</h3>
+
+        <p>
+          Margin Without Taxes: ₹
+          {result.marginWithoutTax.toFixed(2)}
+        </p>
+
+        <p>
+          Total Charges: ₹
+          {result.totalCharges.toFixed(2)}
+        </p>
+
+        <p>
+          Total Margin Required: ₹
+          {result.marginWithTax.toFixed(2)}
+        </p>
+
+        <p>
+          Total Brokerage: ₹
+          {(result.brokerage * result.temp).toFixed(2)}
+        </p>
+
+        <p>
+          Total Number of Orders:
+          {result.temp}
+        </p>
+
+      </div>
+
+    </div>
+  );
+}
