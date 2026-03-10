@@ -98,24 +98,36 @@ export default function MarginForm() {
 
 
   // ADD TRADE
-  const handleAdd = () => {
+const handleAdd = () => {
 
-    const newRow = {
-      instrument: form.instrument,
-      marginWithoutTax: result.marginWithoutTax,
-      totalCharges: result.totalCharges,
-      marginWithTax: result.marginWithTax,
-      brokerage: result.brokerage * result.temp,
-      Numberoforder:result.temp
-    };
+  if (!result) return;
 
+  const selectedInstrument = instruments.find(
+    i => i.name === form.instrument
+  );
 
-    if(newRow.totalCharges !==0){
-    setRows([...rows, newRow]);
-    }
+  const lotSize = selectedInstrument.lot;
 
+  const finalQuantity =
+    form.inputType === "lot"
+      ? lotSize * form.lot
+      : form.quantity;
 
+  const newRow = {
+    instrument: form.instrument,
+    quantity: finalQuantity,
+    premium: form.premium,
+    marginWithoutTax: result.marginWithoutTax,
+    totalCharges: result.totalCharges,
+    marginWithTax: result.marginWithTax,
+    brokerage: result.brokerage * result.temp,
+    Numberoforder: result.temp
   };
+
+  if (Number(newRow.totalCharges) > 0) {
+    setRows((prevRows) => [...prevRows, newRow]);
+  }
+};
 
 
 
@@ -288,6 +300,8 @@ export default function MarginForm() {
             <thead>
               <tr>
                 <th>Instrument</th>
+                <th>Quantity</th>
+                <th>Option Premium</th>
                 <th>Margin Without Tax</th>
                 <th>Total Charges</th>
                 <th>Total Margin</th>
@@ -303,6 +317,8 @@ export default function MarginForm() {
                
                 <tr key={index}>
                   <td>{row.instrument}</td>
+                  <td>{row.quantity}</td>
+                  <td>{row.premium}</td>
                   <td>{row.marginWithoutTax.toFixed(2)}</td>
                   <td>{row.totalCharges.toFixed(2)}</td>
                   <td>{row.marginWithTax.toFixed(2)}</td>
