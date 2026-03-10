@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { calculateMargin } from "./marginCalculator";
 import "./MarginForm.css";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 export default function MarginForm() {
 
@@ -28,6 +30,8 @@ export default function MarginForm() {
     temp: 0
   });
 
+  const [rows, setRows] = useState([]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -38,6 +42,7 @@ export default function MarginForm() {
   };
 
   const handleQuantityBlur = () => {
+
     const selectedInstrument = instruments.find(
       i => i.name === form.instrument
     );
@@ -55,7 +60,6 @@ export default function MarginForm() {
     });
   };
 
-  // 🔥 AUTO CALCULATE
   useEffect(() => {
 
     if (!form.premium || !form.brokerage) {
@@ -89,7 +93,48 @@ export default function MarginForm() {
 
     setResult(output);
 
-  }, [form]); // runs whenever form changes
+  }, [form]);
+
+
+
+  // ADD TRADE
+  const handleAdd = () => {
+
+    const newRow = {
+      instrument: form.instrument,
+      marginWithoutTax: result.marginWithoutTax,
+      totalCharges: result.totalCharges,
+      marginWithTax: result.marginWithTax,
+      brokerage: result.brokerage * result.temp
+    };
+
+    setRows([...rows, newRow]);
+  };
+
+
+
+  // DOWNLOAD EXCEL
+  const downloadExcel = () => {
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Margins");
+
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array"
+    });
+
+    const data = new Blob([excelBuffer], {
+      type: "application/octet-stream"
+    });
+
+    saveAs(data, "Margin_Report.xlsx");
+  };
+
+
 
   return (
     <div className="container" style={{ padding: "40px", fontFamily: "Arial" }}>
@@ -179,8 +224,15 @@ export default function MarginForm() {
             onChange={handleChange}
           />
 
+          <br /><br />
+
+          <button onClick={handleAdd}>
+            ADD
+          </button>
+
         </div>
       </div>
+
 
       {/* RESULT */}
 
@@ -214,6 +266,56 @@ export default function MarginForm() {
         </p>
 
       </div>
+
+
+
+      {/* TABLE */}
+
+      {rows.length > 0 && (
+
+        <div style={{ marginTop: "40px" }}>
+
+          <h3>Added Trades</h3>
+
+          <table border="1" cellPadding="10">
+
+            <thead>
+              <tr>
+                <th>Instrument</th>
+                <th>Margin Without Tax</th>
+                <th>Total Charges</th>
+                <th>Total Margin</th>
+                <th>Total Brokerage</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {rows.map((row, index) => (
+
+                <tr key={index}>
+                  <td>{row.instrument}</td>
+                  <td>{row.marginWithoutTax.toFixed(2)}</td>
+                  <td>{row.totalCharges.toFixed(2)}</td>
+                  <td>{row.marginWithTax.toFixed(2)}</td>
+                  <td>{row.brokerage.toFixed(2)}</td>
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
+
+          <br />
+
+          <button onClick={downloadExcel}>
+            Download Excel
+          </button>
+
+        </div>
+
+      )}
 
     </div>
   );
