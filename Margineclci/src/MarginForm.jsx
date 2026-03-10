@@ -105,10 +105,16 @@ export default function MarginForm() {
       marginWithoutTax: result.marginWithoutTax,
       totalCharges: result.totalCharges,
       marginWithTax: result.marginWithTax,
-      brokerage: result.brokerage * result.temp
+      brokerage: result.brokerage * result.temp,
+      Numberoforder:result.temp
     };
 
+
+    if(newRow.totalCharges !==0){
     setRows([...rows, newRow]);
+    }
+
+
   };
 
 
@@ -273,7 +279,7 @@ export default function MarginForm() {
 
       {rows.length > 0 && (
 
-        <div  className="table"style={{ marginTop: "40px" }}>
+        <div  className="table"style={{ marginTop: "10px" }}>
 
           <h3>Added Trades</h3>
 
@@ -286,13 +292,13 @@ export default function MarginForm() {
                 <th>Total Charges</th>
                 <th>Total Margin</th>
                 <th>Total Brokerage</th>
+                <th>Number of Orders</th>
               </tr>
             </thead>
 
             <tbody>
 
-              {rows.filter((row)=>row.totalCharges!==0)
-              .map((row, index) => (
+              {rows.map((row, index) => (
 
                
                 <tr key={index}>
@@ -301,6 +307,7 @@ export default function MarginForm() {
                   <td>{row.totalCharges.toFixed(2)}</td>
                   <td>{row.marginWithTax.toFixed(2)}</td>
                   <td>{row.brokerage.toFixed(2)}</td>
+                  <td>{row.Numberoforder}</td>
                 </tr>
                 
               ))}
