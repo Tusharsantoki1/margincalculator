@@ -226,7 +226,7 @@ export default function MarginForm() {
 
           <br /><br />
 
-          <button onClick={handleAdd}>
+          <button className="add" onClick={handleAdd}>
             ADD
           </button>
 
@@ -273,11 +273,11 @@ export default function MarginForm() {
 
       {rows.length > 0 && (
 
-        <div style={{ marginTop: "40px" }}>
+        <div  className="table"style={{ marginTop: "40px" }}>
 
           <h3>Added Trades</h3>
 
-          <table border="1" cellPadding="10">
+          <table border="1" className="insidetable" cellPadding="10">
 
             <thead>
               <tr>
@@ -291,8 +291,10 @@ export default function MarginForm() {
 
             <tbody>
 
-              {rows.map((row, index) => (
+              {rows.filter((row)=>row.totalCharges!==0)
+              .map((row, index) => (
 
+               
                 <tr key={index}>
                   <td>{row.instrument}</td>
                   <td>{row.marginWithoutTax.toFixed(2)}</td>
@@ -300,7 +302,7 @@ export default function MarginForm() {
                   <td>{row.marginWithTax.toFixed(2)}</td>
                   <td>{row.brokerage.toFixed(2)}</td>
                 </tr>
-
+                
               ))}
 
             </tbody>
@@ -309,7 +311,7 @@ export default function MarginForm() {
 
           <br />
 
-          <button onClick={downloadExcel}>
+          <button className="download" onClick={downloadExcel}>
             Download Excel
           </button>
 

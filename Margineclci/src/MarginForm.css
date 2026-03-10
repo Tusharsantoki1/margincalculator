@@ -60,3 +60,31 @@ body{
   border-radius: 10px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
+
+.download{
+ background-color: #6df0b9;
+ 
+}
+.download:hover{
+  cursor: pointer;
+}
+
+.add{
+   background-color: #6df0b9;
+   
+
+}
+
+.add:hover{
+  cursor: pointer;
+}
+.table{
+  background-color: antiquewhite;
+  border-radius: 10px;
+  padding: 30px;
+}
+
+.insidetable{
+  border-collapse: collapse;
+  border-radius: 60px;
+}
